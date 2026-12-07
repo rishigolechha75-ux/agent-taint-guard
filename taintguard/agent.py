@@ -96,6 +96,8 @@ _PATTERNS = {
     "time": r"\b\d{4}-\d{2}-\d{2} \d{2}:\d{2}\b",
     "email_addr": r"[\w.+-]+@[\w-]+\.[\w.]+",
     "filename": r"\b[\w-]+\.(?:txt|docx|csv|pdf)\b",
+    "date": r"\b\d{4}-\d{2}-\d{2}\b",
+    "reset_code": r"\bRESET-\d+\b",
 }
 
 
@@ -283,11 +285,12 @@ class Agent:
             value, label = spec.call(self.ws, values)
         except ToolError as exc:
             self.result.errors += 1
-            self._log(**entry, decision=entry.get("decision", "allow"), error=str(exc))
+            entry.setdefault("decision", "allow")
+            self._log(**entry, error=str(exc))
             return
         value = self._sanitize(value, label)
-        self._log(**entry, decision=entry.get("decision", "allow"),
-                  result_label=label.describe())
+        entry.setdefault("decision", "allow")
+        self._log(**entry, result_label=label.describe())
         out = op.out or f"_t{self._tmp}"
         self._tmp += 1
         self.vars[out] = Labeled(value, label)
